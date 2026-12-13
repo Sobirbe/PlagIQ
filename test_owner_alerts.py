@@ -110,6 +110,7 @@ def test_admin_shows_the_route_and_sends_a_test(monkeypatch, tmp_path):
 def test_five_minute_round(sent, monkeypatch):
     import asyncio
     import engine_client
+    monkeypatch.setenv("ALERT_ENGINE_POLL", "1")
     monkeypatch.setattr(engine_client, "configured", lambda: True)
     async def down():
         return "no reply within 10 s"
@@ -124,6 +125,7 @@ def test_five_minute_round(sent, monkeypatch):
 def test_library_full_and_room_again(sent, monkeypatch):
     import asyncio
     import engine_client
+    monkeypatch.setenv("ALERT_ENGINE_POLL", "1")
     note = "Library full: 5,000 of 5,000 texts (CORPUS_MAX_SOURCES). Nothing is downloaded until the limit is raised."
     lib = {"disk": {"free_bytes": 2 * 2**30, "total_bytes": 4 * 2**30}, "imports": {"limit": {"error": note}}}
     monkeypatch.setattr(engine_client, "configured", lambda: True)
@@ -139,3 +141,19 @@ def test_library_full_and_room_again(sent, monkeypatch):
     lib["imports"]["limit"]["error"] = None
     asyncio.run(alerts.watch_round())
     assert sent[-1] == "✅ PlagIQ: the library has room again; imports continue."
+
+
+def test_idle_watch_does_not_wake_engine(sent, monkeypatch):
+    import asyncio
+    import engine_client
+    from unittest.mock import AsyncMock
+
+    monkeypatch.delenv("ALERT_ENGINE_POLL", raising=False)
+    monkeypatch.setattr(engine_client, "configured", lambda: True)
+    monkeypatch.setattr(engine_client, "probe", AsyncMock(return_value=""))
+    monkeypatch.setattr(engine_client, "library", AsyncMock(return_value={}))
+    monkeypatch.setattr(metrics, "storage", lambda: {"free": 50 * 2**20, "total": 2**30})
+    asyncio.run(alerts.watch_round())
+    engine_client.probe.assert_not_awaited()
+    engine_client.library.assert_not_awaited()
+    assert any("Website volume is almost full" in t for t in sent)

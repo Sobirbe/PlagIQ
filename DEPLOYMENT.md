@@ -550,7 +550,8 @@ Use a transactional mail service or your domain's mailbox. A personal Gmail acco
 
 Website service → **Variables**: add `OWNER_TELEGRAM_IDS` = your Telegram user ID (get it from @userinfobot; separate several IDs with commas). Sign in with Telegram, then open `https://<your site>/admin`. Anyone else gets "Not found".
 
-**Owner alerts.** You get a message when 3 checks in a row fail, when the search engine stops answering (two checks 5 minutes apart), or when the website's or the engine's volume has less than 10 % free. You get another message when the problem is fixed. While a problem lasts, it is repeated at most every 6 hours.
+**Owner alerts.** You get a message when 3 checks in a row fail, or when the website's volume has less than 10 % free. You get another message when the problem is fixed. While a problem lasts, it is repeated at most every 6 hours.
+- **Optional engine monitoring** — Set `ALERT_ENGINE_POLL=1` on the website to check engine availability, storage and library capacity every five minutes. Leave it unset for serverless hosting. These requests can keep both services awake. The owner dashboard still checks the engine on demand.
 - **Where alerts go:** the Telegram bot sends them to every `OWNER_TELEGRAM_IDS`. Press **Start** in the bot once from that Telegram account.
 - **E-mail fallback:** optional `ALERT_EMAIL` = an address used when Telegram cannot deliver.
 - **Test it:** /admin → Owner alerts → **Send a test alert**.

@@ -10,7 +10,8 @@
 Sent by the Telegram bot to every OWNER_TELEGRAM_IDS (the owner must have pressed Start in the bot once), or, when
 that is not possible, by e-mail to ALERT_EMAIL. The same problem is repeated at most every ALERT_REPEAT_HOURS (6)
 while it lasts. Messages carry error codes and counts only: no document text, file names or user details.
-OWNER_ALERTS=0 turns them off. The state is kept in memory; a restart starts afresh.
+Scheduled engine checks require ALERT_ENGINE_POLL=1 because they keep serverless deployments awake.
+OWNER_ALERTS=0 turns all alerts off. The state is kept in memory; a restart starts afresh.
 """
 import logging
 import os
@@ -158,7 +159,7 @@ async def watch_round():
     import engine_client
     import metrics
     try:
-        if engine_client.configured():
+        if os.getenv("ALERT_ENGINE_POLL", "0").strip() == "1" and engine_client.configured():
             reason = await engine_client.probe()
             engine_result(reason)
             if not reason:
