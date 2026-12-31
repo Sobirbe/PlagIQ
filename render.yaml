@@ -1,0 +1,24 @@
+# PlagIQ on Render, free plan: website only.
+# No permanent disk, so sign-in is off and the private engine is not run.
+services:
+  - type: web
+    name: plagiq
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PUBLIC_ORIGIN          # used for links in reports and emails
+        value: https://www.plagiq.uz
+      - key: EMAIL_LOGIN            # sign-in off; also leave TELEGRAM_BOT_TOKEN unset
+        value: "0"
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: SCAN_CONCURRENCY       # one document at a time on a small server
+        value: "1"
+      - key: OPENALEX_API_KEY       # secret: typed into Render, never stored here
+        sync: false
+      - key: VERIFY_SECRET          # secret: copy the same value from Railway
+        sync: false
